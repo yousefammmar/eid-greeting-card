@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>عيد أضحى مبارك — Yousef Odeh</title>
+
+  <!-- Preconnect for speed -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <!-- Premium Arabic + Latin fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ─────────────────────────────────────────────
+       RESET & BASE
+    ───────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold-100: #fff8e1;
+      --gold-300: #ffe082;
+      --gold-500: #ffc107;
+      --gold-700: #c8930a;
+      --gold-900: #7a5400;
+      --green-950: #021a0e;
+      --green-900: #042d1a;
+      --green-800: #064e3b;
+      --green-700: #065f46;
+      --cream:     #faf6ef;
+      --glass-bg:  rgba(2, 26, 14, 0.55);
+      --glass-border: rgba(255, 224, 130, 0.18);
+      --radius-xl: 24px;
+      --radius-lg: 16px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Cairo', 'Amiri', serif;
+      background: var(--green-950);
+      color: var(--cream);
+      min-height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ─────────────────────────────────────────────
+       BACKGROUND LAYERS
+    ───────────────────────────────────────────── */
+    #bg-layer {
+      position: fixed; inset: 0; z-index: 0;
+      transform: scale(1.12);
+      transition: transform 1.2s cubic-bezier(.25,.46,.45,.94);
+      will-change: transform;
+    }
+    #bg-layer img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    /* Rich gradient vignette on top of image */
+    #bg-vignette {
+      position: fixed; inset: 0; z-index: 1;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 110%, rgba(2,26,14,0.98) 0%, transparent 70%),
+        radial-gradient(ellipse 120% 80% at 50% -20%, rgba(2,26,14,0.6) 0%, transparent 60%),
+        linear-gradient(180deg, rgba(2,26,14,0.4) 0%, rgba(2,26,14,0.1) 40%, rgba(2,26,14,0.7) 100%);
+      pointer-events: none;
+    }
+
+    /* ─────────────────────────────────────────────
+       CANVAS
+    ───────────────────────────────────────────── */
+    #particle-canvas {
+      position: fixed; inset: 0; z-index: 2;
+      pointer-events: none;
+      width: 100%; height: 100%;
+    }
+
+    /* ─────────────────────────────────────────────
+       CINEMATIC LOADER / INTRO SCREEN
+    ───────────────────────────────────────────── */
+    #intro-screen {
+      position: fixed; inset: 0; z-index: 200;
+      background: var(--green-950);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 24px;
+      transition: opacity 0.9s ease, visibility 0.9s ease;
+    }
+    #intro-screen.hidden { opacity: 0; visibility: hidden; }
+
+    .intro-logo {
+      width: 90px; height: 90px;
+      animation: intro-spin 1.6s cubic-bezier(.4,0,.2,1) forwards;
+    }
+    @keyframes intro-spin {
+      from { opacity:0; transform: scale(0.4) rotate(-30deg); }
+      to   { opacity:1; transform: scale(1) rotate(0deg); }
+    }
+
+    .intro-text {
+      font-family: 'Amiri Quran', serif;
+      font-size: clamp(1.6rem, 5vw, 2.8rem);
+      color: var(--gold-300);
+      letter-spacing: 0.04em;
+      opacity: 0;
+      animation: intro-fade 0.8s 0.6s ease forwards;
+    }
+    @keyframes intro-fade {
+      to { opacity: 1; }
+    }
+
+    .intro-bar {
+      width: 180px; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold-500), transparent);
+      opacity: 0;
+      animation: intro-fade 0.8s 1s ease forwards;
+    }
+    .intro-progress {
+      height: 100%;
+      background: var(--gold-500);
+      width: 0%;
+      animation: intro-load 1.4s 0.8s ease forwards;
+    }
+    @keyframes intro-load { to { width: 100%; } }
+
+    /* ─────────────────────────────────────────────
+       MAIN SCENE (hidden during intro)
+    ───────────────────────────────────────────── */
+    #scene {
+      position: relative; z-index: 10;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 24px 16px 40px;
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 1s 0.3s ease, transform 1s 0.3s ease;
+    }
+    #scene.visible { opacity: 1; transform: translateY(0); }
+
+    /* ─────────────────────────────────────────────
+       GOLD DIVIDER
+    ───────────────────────────────────────────── */
+    .gold-line {
+      display: flex; align-items: center; gap: 10px;
+      width: 100%; max-width: 340px; margin: 0 auto;
+    }
+    .gold-line::before, .gold-line::after {
+      content: '';
+      flex: 1; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-500), transparent);
+    }
+    .gold-line-diamond {
+      width: 7px; height: 7px;
+      background: var(--gold-500);
+      transform: rotate(45deg);
+      flex-shrink: 0;
+      box-shadow: 0 0 6px var(--gold-500);
+    }
+
+    /* ─────────────────────────────────────────────
+       MAIN CARD
+    ───────────────────────────────────────────── */
+    .card {
+      position: relative;
+      width: 100%; max-width: 520px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(1.8);
+      -webkit-backdrop-filter: blur(28px) saturate(1.8);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: 48px 44px 44px;
+      display: flex; flex-direction: column;
+      align-items: center; gap: 28px;
+      box-shadow:
+        0 0 0 1px rgba(255,224,130,0.06),
+        0 4px 24px rgba(0,0,0,0.5),
+        0 32px 80px rgba(0,0,0,0.4),
+        inset 0 1px 0 rgba(255,224,130,0.12);
+      animation: card-rise 1s 2.4s cubic-bezier(.22,.68,0,1.2) both;
+      overflow: hidden;
+    }
+
+    @keyframes card-rise {
+      from { opacity:0; transform: translateY(40px) scale(0.97); }
+      to   { opacity:1; transform: translateY(0) scale(1); }
+    }
+
+    /* shimmer sweep across the card */
+    .card::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(
+        105deg,
+        transparent 40%,
+        rgba(255,224,130,0.06) 50%,
+        transparent 60%
+      );
+      background-size: 200% 100%;
+      animation: shimmer 4s 3.4s ease-in-out infinite;
+      pointer-events: none;
+      border-radius: inherit;
+    }
+    @keyframes shimmer {
+      0%   { background-position: 200% 0; }
+      60%  { background-position: -200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Corner ornaments */
+    .card-corner {
+      position: absolute;
+      width: 28px; height: 28px;
+      border-color: var(--gold-500);
+      border-style: solid;
+      opacity: 0.6;
+    }
+    .card-corner.tl { top: 14px; right: 14px; border-width: 1.5px 0 0 1.5px; border-radius: 4px 0 0 0; }
+    .card-corner.tr { top: 14px; left: 14px;  border-width: 1.5px 1.5px 0 0; border-radius: 0 4px 0 0; }
+    .card-corner.bl { bottom: 14px; right: 14px; border-width: 0 0 1.5px 1.5px; border-radius: 0 0 0 4px; }
+    .card-corner.br { bottom: 14px; left: 14px;  border-width: 0 1.5px 1.5px 0; border-radius: 0 0 4px 0; }
+
+    /* ─────────────────────────────────────────────
+       SHEEP IMAGE
+    ───────────────────────────────────────────── */
+    .sheep-wrap {
+      position: relative;
+      animation: sheep-entrance 0.9s 3s cubic-bezier(.34,1.56,.64,1) both;
+    }
+    @keyframes sheep-entrance {
+      from { opacity:0; transform: scale(0.5) translateY(20px); }
+      to   { opacity:1; transform: scale(1) translateY(0); }
+    }
+
+    .sheep-wrap::before {
+      content: '';
+      position: absolute;
+      inset: -16px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,193,7,0.18) 0%, transparent 70%);
+      animation: sheep-glow 3s ease-in-out infinite alternate;
+    }
+    @keyframes sheep-glow {
+      from { transform: scale(0.85); opacity: 0.6; }
+      to   { transform: scale(1.15); opacity: 1; }
+    }
+
+    .sheep-img {
+      width: 120px; height: 120px;
+      object-fit: contain;
+      position: relative; z-index: 1;
+      filter: drop-shadow(0 6px 20px rgba(255,193,7,0.35));
+      animation: sheep-bob 4s ease-in-out infinite;
+    }
+    @keyframes sheep-bob {
+      0%, 100% { transform: translateY(0) rotate(-1deg); }
+      50%       { transform: translateY(-8px) rotate(1deg); }
+    }
+
+    /* ─────────────────────────────────────────────
+       TYPOGRAPHY
+    ───────────────────────────────────────────── */
+    .arabic-subhead {
+      font-family: 'Amiri Quran', serif;
+      font-size: 0.8rem;
+      color: var(--gold-500);
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      opacity: 0.85;
+      animation: text-in 0.7s 3.2s ease both;
+    }
+
+    .main-title {
+      font-family: 'Amiri', serif;
+      font-size: clamp(2.2rem, 7vw, 3.2rem);
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.2;
+      background: linear-gradient(135deg, #fff8e1 0%, #ffd54f 40%, #ffca28 70%, #fff8e1 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: text-in 0.7s 3.4s ease both, gold-flow 4s 4s linear infinite;
+    }
+    @keyframes gold-flow {
+      to { background-position: 200% center; }
+    }
+
+    .greeting-text {
+      font-family: 'Amiri', serif;
+      font-style: italic;
+      font-size: clamp(1rem, 2.5vw, 1.18rem);
+      color: rgba(250,246,239,0.82);
+      text-align: center;
+      line-height: 2;
+      max-width: 380px;
+      animation: text-in 0.7s 3.6s ease both;
+    }
+
+    .signature {
+      font-family: 'Cormorant Garamond', 'Cairo', serif;
+      font-size: 1rem;
+      font-weight: 300;
+      letter-spacing: 0.12em;
+      color: var(--gold-300);
+      background: rgba(255,224,130,0.08);
+      border: 1px solid rgba(255,224,130,0.2);
+      padding: 10px 32px;
+      border-radius: 100px;
+      animation: text-in 0.7s 3.8s ease both;
+      position: relative;
+      overflow: hidden;
+    }
+    .signature::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(90deg, transparent 30%, rgba(255,224,130,0.1) 50%, transparent 70%);
+      background-size: 200%;
+      animation: sig-shine 3s 4.5s ease-in-out infinite;
+    }
+    @keyframes sig-shine {
+      0%   { background-position: 200%; }
+      50%  { background-position: -200%; }
+      100% { background-position: -200%; }
+    }
+
+    @keyframes text-in {
+      from { opacity:0; transform: translateY(12px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+
+    /* ─────────────────────────────────────────────
+       FLOATING LANTERNS (decorative, outside card)
+    ───────────────────────────────────────────── */
+    .lantern-wrap {
+      position: fixed; top: 0; z-index: 5;
+      pointer-events: none;
+    }
+    .lantern-wrap.right { right: 8vw; }
+    .lantern-wrap.left  { left: 8vw; }
+
+    .lantern-svg { animation: lantern-sway 5s ease-in-out infinite; transform-origin: top center; }
+    .lantern-wrap.left .lantern-svg { animation-delay: -2.5s; }
+
+    @keyframes lantern-sway {
+      0%, 100% { transform: rotate(-6deg); }
+      50%       { transform: rotate(6deg); }
+    }
+
+    /* ─────────────────────────────────────────────
+       FOOTER
+    ───────────────────────────────────────────── */
+    .footer-text {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      z-index: 10;
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      color: rgba(255,224,130,0.35);
+      white-space: nowrap;
+      font-family: 'Cormorant Garamond', serif;
+      animation: text-in 1s 4s ease both;
+    }
+
+    /* ─────────────────────────────────────────────
+       RESPONSIVE
+    ───────────────────────────────────────────── */
+    @media (max-width: 520px) {
+      .card { padding: 36px 22px 32px; }
+      .lantern-wrap { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════
+       CINEMATIC INTRO SCREEN
+  ═══════════════════════════════════════════════ -->
+  <div id="intro-screen">
+    <!-- Crescent moon icon as intro logo -->
+    <svg class="intro-logo" viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M45 10 C25 10 10 25 10 45 C10 65 25 80 45 80 C55 80 64 76 70 69 C60 71 49 68 41 61 C28 50 27 32 38 21 C40 19 42 17 45 16 C44 14 44 12 45 10Z" fill="#ffd54f" opacity="0.9"/>
+      <circle cx="62" cy="22" r="3.5" fill="#ffe082" opacity="0.8"/>
+      <circle cx="72" cy="14" r="2"   fill="#ffe082" opacity="0.6"/>
+      <circle cx="55" cy="12" r="2.5" fill="#ffe082" opacity="0.7"/>
+    </svg>
+    <p class="intro-text">عيد أضحى مبارك</p>
+    <div class="intro-bar"><div class="intro-progress"></div></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       BACKGROUND
+  ═══════════════════════════════════════════════ -->
+  <div id="bg-layer">
+    <img src="./eid_background.png" alt="Eid background" />
+  </div>
+  <div id="bg-vignette"></div>
+
+  <!-- Particle canvas -->
+  <canvas id="particle-canvas"></canvas>
+
+  <!-- ═══════════════════════════════════════════════
+       FLOATING LANTERNS
+  ═══════════════════════════════════════════════ -->
+  <div class="lantern-wrap right">
+    <svg class="lantern-svg" width="52" height="110" viewBox="0 0 52 110" fill="none">
+      <line x1="26" y1="0" x2="26" y2="22" stroke="#ffd54f" stroke-width="1.5" stroke-dasharray="3 2"/>
+      <ellipse cx="26" cy="22" rx="7" ry="4" fill="#ffd54f" opacity="0.6"/>
+      <rect x="12" y="26" width="28" height="42" rx="8" fill="#c8930a" opacity="0.85"/>
+      <rect x="14" y="28" width="24" height="38" rx="6" fill="#ffc107" opacity="0.4"/>
+      <ellipse cx="26" cy="26" rx="14" ry="5" fill="#ffd54f" opacity="0.7"/>
+      <ellipse cx="26" cy="68" rx="14" ry="5" fill="#ffd54f" opacity="0.7"/>
+      <!-- Glow light inside -->
+      <ellipse cx="26" cy="47" rx="8" ry="10" fill="#fff9c4" opacity="0.55"/>
+      <line x1="26" y1="73" x2="26" y2="80" stroke="#ffd54f" stroke-width="1.5"/>
+      <ellipse cx="26" cy="82" rx="5" ry="3" fill="#c8930a" opacity="0.7"/>
+    </svg>
+  </div>
+  <div class="lantern-wrap left">
+    <svg class="lantern-svg" width="42" height="90" viewBox="0 0 42 90" fill="none">
+      <line x1="21" y1="0" x2="21" y2="18" stroke="#ffd54f" stroke-width="1.5" stroke-dasharray="3 2"/>
+      <ellipse cx="21" cy="18" rx="6" ry="3.5" fill="#ffd54f" opacity="0.6"/>
+      <rect x="9" y="21" width="24" height="36" rx="7" fill="#c8930a" opacity="0.85"/>
+      <rect x="11" y="23" width="20" height="32" rx="5" fill="#ffc107" opacity="0.4"/>
+      <ellipse cx="21" cy="21" rx="12" ry="4" fill="#ffd54f" opacity="0.7"/>
+      <ellipse cx="21" cy="57" rx="12" ry="4" fill="#ffd54f" opacity="0.7"/>
+      <ellipse cx="21" cy="39" rx="7" ry="8" fill="#fff9c4" opacity="0.5"/>
+      <line x1="21" y1="61" x2="21" y2="66" stroke="#ffd54f" stroke-width="1.5"/>
+      <ellipse cx="21" cy="68" rx="4" ry="2.5" fill="#c8930a" opacity="0.7"/>
+    </svg>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       MAIN SCENE
+  ═══════════════════════════════════════════════ -->
+  <div id="scene">
+    <div class="card">
+      <!-- Gold corner ornaments -->
+      <div class="card-corner tl"></div>
+      <div class="card-corner tr"></div>
+      <div class="card-corner bl"></div>
+      <div class="card-corner br"></div>
+
+      <!-- Small label -->
+      <p class="arabic-subhead">١٠ ذو الحجة — ١٤٤٧ هـ</p>
+
+      <!-- Sheep -->
+      <div class="sheep-wrap">
+        <img class="sheep-img" src="./sheep.png" alt="خروف العيد" />
+      </div>
+
+      <!-- Title -->
+      <h1 class="main-title">عيد أضحى مبارك</h1>
+
+      <!-- Gold divider -->
+      <div class="gold-line"><div class="gold-line-diamond"></div></div>
+
+      <!-- Greeting -->
+      <p class="greeting-text">
+        في هذا اليوم العظيم،<br/>
+        تتنزّل الرحمات وتُقبَل القربات،<br/>
+        أسأل الله أن يجعله عليكم يوم بهجةٍ وسرور،<br/>
+        وأن يُعيده عليكم وقلوبكم مطمئنّة،<br/>
+        وبيوتكم بالخير والمحبّة معمورة.
+      </p>
+
+      <!-- Gold divider -->
+      <div class="gold-line"><div class="gold-line-diamond"></div></div>
+
+      <!-- Signature -->
+      <p class="signature">من: Yousef Odeh</p>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <p class="footer-text">EID AL-ADHA &nbsp;·&nbsp; 2026 &nbsp;·&nbsp; كل عام وأنتم بخير</p>
+
+  <!-- ═══════════════════════════════════════════════
+       SCRIPTS
+  ═══════════════════════════════════════════════ -->
+  <script>
+    /* ── Intro → Scene transition ── */
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.getElementById('intro-screen').classList.add('hidden');
+        document.getElementById('scene').classList.add('visible');
+      }, 2400);
+    });
+
+    /* ── Mouse Parallax on background ── */
+    document.addEventListener('mousemove', e => {
+      const xPct = (e.clientX / window.innerWidth  - 0.5) * 2;
+      const yPct = (e.clientY / window.innerHeight - 0.5) * 2;
+      document.getElementById('bg-layer').style.transform =
+        `scale(1.12) translate(${xPct * 14}px, ${yPct * 8}px)`;
+    });
+
+    /* ── Particle / Star Canvas ── */
+    (function() {
+      const canvas = document.getElementById('particle-canvas');
+      const ctx    = canvas.getContext('2d');
+      let W, H, stars = [], sparks = [];
+
+      function resize() {
+        W = canvas.width  = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      /* seed stars */
+      for (let i = 0; i < 90; i++) {
+        stars.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: Math.random() * 1.4 + 0.3,
+          a: Math.random(),
+          da: (Math.random() * 0.008 + 0.003) * (Math.random() > .5 ? 1 : -1)
+        });
+      }
+
+      function spawnSpark() {
+        sparks.push({
+          x: Math.random() * W,
+          y: H + 10,
+          vy: -(Math.random() * 1.4 + 0.5),
+          vx: (Math.random() - .5) * 0.6,
+          r: Math.random() * 1.6 + 0.6,
+          a: 1,
+          da: 0.005 + Math.random() * 0.008
+        });
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+
+        /* stars */
+        stars.forEach(s => {
+          s.a += s.da;
+          if (s.a >= 1) { s.a = 1; s.da *= -1; }
+          if (s.a <= 0.1) { s.a = 0.1; s.da *= -1; }
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255,224,130,${s.a})`;
+          ctx.fill();
+        });
+
+        /* rising sparks */
+        if (Math.random() < 0.12) spawnSpark();
+        sparks.forEach((p, i) => {
+          p.x += p.vx; p.y += p.vy; p.a -= p.da;
+          if (p.a <= 0) { sparks.splice(i, 1); return; }
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255,193,7,${p.a})`;
+          ctx.fill();
+        });
+
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    /* ── Confetti on load ── */
+    (function() {
+      const canvas = document.createElement('canvas');
+      canvas.style.cssText = 'position:fixed;inset:0;z-index:50;pointer-events:none;width:100%;height:100%;';
+      document.body.appendChild(canvas);
+      const ctx = canvas.getContext('2d');
+      let W = canvas.width = innerWidth;
+      let H = canvas.height = innerHeight;
+      window.addEventListener('resize', () => { W = canvas.width = innerWidth; H = canvas.height = innerHeight; });
+
+      const COLORS = ['#ffe082','#ffd54f','#ffc107','#b0f0d6','#064e3b','#ffffff','#e9c349'];
+      let pieces = [];
+
+      function burst() {
+        pieces = [];
+        for (let i = 0; i < 110; i++) {
+          pieces.push({
+            x: W / 2, y: H + 20,
+            vx: (Math.random() - .5) * 13,
+            vy: -(Math.random() * 14 + 13),
+            rot: Math.random() * Math.PI * 2,
+            rs: (Math.random() - .5) * .18,
+            sz: Math.random() * 7 + 5,
+            color: COLORS[Math.floor(Math.random() * COLORS.length)],
+            shape: Math.random() > .7 ? 'star' : 'rect',
+            g: .34
+          });
+        }
+        animate();
+      }
+
+      function drawStar(ctx, sz) {
+        ctx.beginPath();
+        for (let i = 0; i < 5; i++) {
+          ctx.lineTo(Math.cos((18 + i*72)*Math.PI/180)*sz, -Math.sin((18 + i*72)*Math.PI/180)*sz);
+          ctx.lineTo(Math.cos((54 + i*72)*Math.PI/180)*(sz*.45), -Math.sin((54 + i*72)*Math.PI/180)*(sz*.45));
+        }
+        ctx.closePath(); ctx.fill();
+      }
+
+      let alive = false;
+      function animate() {
+        ctx.clearRect(0, 0, W, H);
+        alive = false;
+        pieces.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.vy += p.g; p.rot += p.rs;
+          if (p.y < H) alive = true;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          if (p.shape === 'star') { drawStar(ctx, p.sz); }
+          else { ctx.fillRect(-p.sz/2, -p.sz/4, p.sz, p.sz/2); }
+          ctx.restore();
+        });
+        if (alive) requestAnimationFrame(animate);
+        else ctx.clearRect(0,0,W,H);
+      }
+
+      /* fire after intro finishes */
+      setTimeout(burst, 2800);
+    })();
+  </script>
+</body>
+</html>
